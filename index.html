@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Site Measure Pro v8</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0d0d0f;--panel:#171719;--panel2:#202024;--text:#f5f5f5;--muted:#a8a8ad;--line:#34343a;--accent:#fff;--danger:#ff6767;--ok:#73e0a9;--warn:#ffd36d;--blue:#7bbcff}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(145deg,#080809,#171719);color:var(--text)}
+header{padding:22px 18px 16px;position:sticky;top:0;z-index:10;background:rgba(13,13,15,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:28px;letter-spacing:-.04em}.sub{color:var(--muted);font-size:14px;margin-top:5px}
+main{padding:16px;max-width:1080px;margin:0 auto 96px}.grid{display:grid;gap:14px}@media(min-width:820px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),#111113);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.card h2{margin:0 0 12px;font-size:19px;letter-spacing:-.02em}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,textarea{width:100%;background:#0b0b0d;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:15px;outline:none}textarea{min-height:90px;resize:vertical}
+button,.fakeButton{border:0;border-radius:15px;padding:12px 14px;font-weight:750;font-size:14px;background:var(--accent);color:#111;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.dark,.fakeButton.dark{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#301818;color:#ffd1d1;border:1px solid #5d2b2b}button.good{background:#123021;color:#c9ffe4;border:1px solid #276246}button.warn{background:#332716;color:#ffe5a8;border:1px solid #7d5d24}button.blue{background:#10243b;color:#cfe8ff;border:1px solid #29577f}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(13,13,15,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:20}
+.tab{padding:10px 3px;text-align:center;font-size:10.5px;color:var(--muted);border-radius:0;background:transparent}.tab.active{color:#fff;background:#1d1d21}
+.list{display:grid;gap:10px}.item{background:#0b0b0d;border:1px solid var(--line);border-radius:17px;padding:12px}.item strong{display:block;margin-bottom:5px}.muted{color:var(--muted);font-size:13px;line-height:1.45}.hidden{display:none!important}.badge{font-size:11px;color:#111;background:#fff;border-radius:999px;padding:4px 8px;font-weight:850}
+.hint{border:1px solid #4b4328;background:#201a0f;color:#ffe8a8;border-radius:16px;padding:12px;font-size:13px;line-height:1.45}.successHint{border:1px solid #245d43;background:#0f2119;color:#c9ffe4;border-radius:16px;padding:12px;font-size:13px;line-height:1.45}.blueHint{border:1px solid #29577f;background:#101b2b;color:#d5e9ff;border-radius:16px;padding:12px;font-size:13px;line-height:1.45}
+.measureBox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+canvas{width:100%;height:360px;background:#0b0b0d;border:1px dashed var(--line);border-radius:18px;touch-action:none}
+.photoWrap{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:#050506;min-height:260px}#measureCanvas{height:520px;border:0;border-radius:0;background:#050506}
+video{width:100%;max-height:430px;background:#050506;border-radius:18px;border:1px solid var(--line);object-fit:contain}
+.stage{display:flex;gap:10px;align-items:flex-start}.circle{width:25px;height:25px;border-radius:999px;background:#fff;color:#111;display:grid;place-items:center;font-weight:900;flex:0 0 auto}.done{text-decoration:line-through;color:var(--muted)}
+.report{background:#fff;color:#111;border-radius:16px;padding:18px;font-family:Arial,sans-serif}.report h2{color:#111;margin:0 0 6px}.report h3{margin:16px 0 8px;border-bottom:1px solid #ddd;padding-bottom:5px}.report p,.report li{color:#222;font-size:13px;line-height:1.4}.report table{width:100%;border-collapse:collapse;font-size:12px}.report th,.report td{border:1px solid #ddd;padding:6px;text-align:left}.report th{background:#eee}
+@media print{body{background:#fff;color:#000}header,.tabs,main>section:not(#screen-report),#reportControls{display:none!important}main{margin:0;padding:0;max-width:none}#screen-report{display:block!important}.card{box-shadow:none;border:0;background:#fff;padding:0}.report{border-radius:0}}
+</style>
+</head>
+<body>
+<header><h1>Site Measure Pro <span class="badge">v8</span></h1><div class="sub">Auto-detect 180mm square, live camera capture, photo measuring and reports.</div></header>
+
+<main>
+<section id="screen-projects" class="screen">
+<div class="card"><h2>Project Setup</h2><label>Project name</label><input id="projectName" value="Empty 3 Floor Renovation"><label>Customer name</label><input id="customerName" value="Customer Name"><label>Address / site notes</label><textarea id="address">Open building with three empty floors.</textarea><div class="actions"><button onclick="saveProject()">Save Project</button><button class="dark" onclick="exportData()">Export Data</button><label class="fakeButton dark">Import Data <input style="display:none" id="importInput" type="file" accept="application/json"></label></div></div>
+<div class="grid two" style="margin-top:14px"><div class="card"><h2>Sub-projects</h2><div class="row"><input id="newSub" placeholder="Second Floor, Kitchen, Stairwell..."><button onclick="addSub()">Add</button></div><div id="subList" class="list" style="margin-top:12px"></div></div><div class="card"><h2>Current Project</h2><h2 id="summaryTitle"></h2><p class="muted" id="summaryCustomer"></p><p class="muted" id="summaryAddress"></p><div class="hint">Best workflow: create project, add floors/rooms, download the 180mm calibration sheet, capture photos, auto-detect the square, measure, then export a report.</div></div></div>
+</section>
+
+<section id="screen-measure" class="screen hidden">
+<div class="grid two"><div class="card"><h2>Manual Measurement Note</h2><label>Area / room</label><input id="measureArea" placeholder="Second floor front wall"><div class="measureBox"><div><label>mm</label><input id="mmVal" type="number" oninput="convertFrom('mm')"></div><div><label>cm</label><input id="cmVal" type="number" oninput="convertFrom('cm')"></div><div><label>inches</label><input id="inVal" type="number" oninput="convertFrom('in')"></div></div><label>Note</label><textarea id="measureNote" placeholder="Window height, purlin height, wall length etc."></textarea><div class="actions"><button onclick="addMeasurement()">Save Measurement</button></div></div><div class="card"><h2>Saved Measurements</h2><div id="measurementList" class="list"></div></div></div>
+</section>
+
+<section id="screen-photo" class="screen hidden">
+<div class="grid two">
+<div class="card">
+<h2>Camera + Calibration</h2>
+<div class="successHint"><b>How auto-detect works:</b><br>The app scans the photo for the bold black 180mm square. If it finds it, it draws a blue box around it and sets the scale automatically. If it struggles, use manual calibration instead.</div>
+<label>Phone / camera used</label><input id="phoneName" placeholder="Example: iPhone 15 Pro, main camera 1x">
+<div class="hint" style="margin-top:10px"><b>Camera rules:</b><br>Use the normal camera at <b>1x</b>. No 0.5x, no zoom, no portrait mode. Keep the phone square-on to the surface. The square must be on the same flat plane as what you are measuring.</div>
+<div class="actions"><button onclick="startCamera()">Open Live Camera</button><button class="dark" onclick="stopCamera()">Stop Camera</button><button class="good" onclick="captureCamera()">Capture Photo</button></div>
+<video id="cameraVideo" playsinline autoplay muted class="hidden"></video>
+<label>Or take/upload photo</label><input id="photoInput" type="file" accept="image/*" capture="environment">
+</div>
+
+<div class="card">
+<h2>Calibration Sheet</h2>
+<div class="hint"><b>Print this first.</b><br>Download the sheet and print at 100% / Actual Size. Measure the printed middle square. If it is not exactly 180mm, enter the actual size below. The app will use your corrected size.</div>
+<div class="actions"><a class="fakeButton" href="calibration_sheet_180mm_pro.pdf" download="Calibration_Sheet_180mm_Pro.pdf">Download Calibration Sheet</a><button class="dark" onclick="printCalibration()">Open / Print Sheet</button></div>
+<div class="item"><strong>Printer correction</strong><div class="muted">Measure one side of the printed square. Example: if it prints at 176mm, type 176 below. If it prints correctly, leave it as 180.</div><label>Actual printed square size mm</label><input id="printedSquareSize" type="number" value="180" oninput="updatePrintedSquareSize()"><div class="actions"><button class="good" onclick="applyPrintedSquareSize()">Use This Calibration Size</button></div></div>
+</div>
+</div>
+
+<div class="card" style="margin-top:14px">
+<h2>Photo Measurement Overlay</h2>
+<div class="blueHint"><b>Auto-detect step:</b> After loading or capturing a photo, press <b>Auto Detect Square</b>. If the blue box lands around the printed square, you are ready to measure.</div>
+<div class="actions"><button class="blue" onclick="autoDetectSquare()">Auto Detect Square</button><button class="warn" onclick="setMode('calibrate')">Manual Calibration Line</button><button class="good" onclick="setMode('measure')">Measure Lines</button><button class="dark" onclick="undoPhotoLine()">Undo Line</button><button class="danger" onclick="clearPhotoLines()">Clear</button></div>
+<div class="measureBox"><div><label>Known square size mm</label><input id="knownLength" type="number" value="180"></div><div><label>Scale</label><input id="scaleInfo" readonly placeholder="Not set"></div><div><label>Mode</label><input id="modeInfo" readonly value="Measure"></div></div>
+<div class="photoWrap" style="margin-top:12px"><canvas id="measureCanvas"></canvas></div><p class="muted" id="photoStatus">Open camera, capture a photo, or upload one to start.</p>
+</div>
+<div class="card" style="margin-top:14px"><h2>Photo Measurements</h2><div id="photoMeasureList" class="list"></div></div>
+</section>
+
+<section id="screen-draw" class="screen hidden"><div class="card"><h2>Planning & Drawing Board</h2><p class="muted">Quick sketch board for walls, openings, notes and rough planning.</p><canvas id="drawCanvas"></canvas><div class="actions"><button onclick="clearCanvas()" class="danger">Clear</button><button onclick="saveSketch()">Save Sketch Image</button></div></div></section>
+<section id="screen-materials" class="screen hidden"><div class="grid two"><div class="card"><h2>Materials Calculator</h2><label>Material / item</label><input id="matName" placeholder="3x2 timber, plasterboard, plywood..."><label>Quantity</label><input id="matQty" placeholder="12 lengths / 8 sheets"><label>Area / notes</label><input id="matArea" placeholder="Second floor partitions"><div class="actions"><button onclick="addMaterial()">Add Material</button></div></div><div class="card"><h2>Materials List</h2><div id="materialList" class="list"></div></div></div></section>
+<section id="screen-tasks" class="screen hidden"><div class="grid two"><div class="card"><h2>Tasks</h2><div class="row"><input id="taskText" placeholder="Measure stair opening, photograph purlins..."><button onclick="addTask()">Add</button></div><div id="taskList" class="list" style="margin-top:12px"></div></div><div class="card"><h2>Order of Work</h2><div id="workOrder" class="list"></div></div></div></section>
+<section id="screen-report" class="screen hidden"><div id="reportControls" class="card" style="margin-bottom:14px"><h2>Report Output</h2><p class="muted">Use browser print and save as PDF.</p><div class="actions"><button onclick="window.print()">Print / Save PDF</button><button class="dark" onclick="buildReport()">Refresh Report</button></div></div><div class="card"><div id="reportContent" class="report"></div></div></section>
+</main>
+
+<nav class="tabs"><button class="tab active" onclick="showScreen('projects',this)">Project</button><button class="tab" onclick="showScreen('measure',this)">Measure</button><button class="tab" onclick="showScreen('photo',this)">Photo</button><button class="tab" onclick="showScreen('draw',this)">Draw</button><button class="tab" onclick="showScreen('materials',this)">Materials</button><button class="tab" onclick="showScreen('tasks',this)">Tasks</button></nav>
+
+<script>
+const state=JSON.parse(localStorage.getItem("smp_state_v8")||"null")||{project:{name:"Empty 3 Floor Renovation",customer:"Customer Name",address:"Open building with three empty floors.",phone:"",printedSquare:180},subs:["Ground Floor","First Floor","Second Floor"],measurements:[],photoMeasurements:[],materials:[{name:"3x2 timber studs",qty:"0",area:"Not calculated yet"},{name:"Plasterboard sheets",qty:"0",area:"Not calculated yet"}],tasks:[{text:"Download and print 180mm calibration sheet at 100%",done:false},{text:"Measure printed square and enter actual size if needed",done:false},{text:"Stick square flat on same wall/object being measured",done:false},{text:"Take photo at 1x zoom with square visible",done:false},{text:"Auto-detect square or manually calibrate",done:false}]};
+function persist(){localStorage.setItem("smp_state_v8",JSON.stringify(state));render()}
+function showScreen(name,btn){document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));document.getElementById("screen-"+name).classList.remove("hidden");document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));if(btn)btn.classList.add("active");if(name==="report")buildReport();setTimeout(()=>{resizeCanvas();resizeMeasureCanvas();redrawMeasureCanvas()},120)}
+function saveProject(){state.project.name=projectName.value;state.project.customer=customerName.value;state.project.address=address.value;if(typeof phoneName!=="undefined")state.project.phone=phoneName.value;if(typeof printedSquareSize!=="undefined")state.project.printedSquare=Number(printedSquareSize.value)||180;persist()}
+function addSub(){if(!newSub.value.trim())return;state.subs.push(newSub.value.trim());newSub.value="";persist()}function delSub(i){state.subs.splice(i,1);persist()}
+function convertFrom(type){let mm=type==="mm"?+mmVal.value:type==="cm"?+cmVal.value*10:+inVal.value*25.4;if(!isFinite(mm))return;if(type!=="mm")mmVal.value=Math.round(mm*100)/100;if(type!=="cm")cmVal.value=Math.round(mm/10*100)/100;if(type!=="in")inVal.value=Math.round(mm/25.4*1000)/1000}
+function addMeasurement(){if(!measureArea.value.trim()&&!mmVal.value)return;state.measurements.push({area:measureArea.value,mm:mmVal.value,cm:cmVal.value,inch:inVal.value,note:measureNote.value,date:new Date().toLocaleString()});measureArea.value=mmVal.value=cmVal.value=inVal.value=measureNote.value="";persist()}function delMeasurement(i){state.measurements.splice(i,1);persist()}
+function addMaterial(){if(!matName.value.trim())return;state.materials.push({name:matName.value,qty:matQty.value,area:matArea.value});matName.value=matQty.value=matArea.value="";persist()}function delMaterial(i){state.materials.splice(i,1);persist()}
+function addTask(){if(!taskText.value.trim())return;state.tasks.push({text:taskText.value.trim(),done:false});taskText.value="";persist()}function toggleTask(i){state.tasks[i].done=!state.tasks[i].done;persist()}function delTask(i){state.tasks.splice(i,1);persist()}
+function exportData(){saveProject();const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="site-measure-pro-data-v8.json";a.click()}
+importInput.addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{Object.assign(state,JSON.parse(await file.text()));persist();alert("Imported.")}catch(err){alert("That file could not be imported.")}})
+function escapeHTML(str){return String(str).replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[s]))}
+function render(){projectName.value=state.project.name;customerName.value=state.project.customer;address.value=state.project.address;if(typeof phoneName!=="undefined")phoneName.value=state.project.phone||"";if(typeof printedSquareSize!=="undefined"){printedSquareSize.value=state.project.printedSquare||180;if(typeof knownLength!=="undefined")knownLength.value=state.project.printedSquare||180;}summaryTitle.textContent=state.project.name;summaryCustomer.textContent="Customer: "+state.project.customer;summaryAddress.textContent=state.project.address;subList.innerHTML=state.subs.map((s,i)=>`<div class="item"><strong>${escapeHTML(s)}</strong><div class="muted">Floor / room / object folder</div><div class="actions"><button class="danger" onclick="delSub(${i})">Delete</button></div></div>`).join("");measurementList.innerHTML=state.measurements.length?state.measurements.map((m,i)=>`<div class="item"><strong>${escapeHTML(m.area||"Measurement")}</strong><div class="muted">${m.mm||"-"} mm | ${m.cm||"-"} cm | ${m.inch||"-"} inches</div><div class="muted">${escapeHTML(m.note||"")}</div><div class="actions"><button class="danger" onclick="delMeasurement(${i})">Delete</button></div></div>`).join(""):"<p class='muted'>No measurements saved yet.</p>";materialList.innerHTML=state.materials.map((m,i)=>`<div class="item"><strong>${escapeHTML(m.name)}</strong><div class="muted">Qty: ${escapeHTML(m.qty||"-")}</div><div class="muted">${escapeHTML(m.area||"")}</div><div class="actions"><button class="danger" onclick="delMaterial(${i})">Delete</button></div></div>`).join("");taskList.innerHTML=state.tasks.map((t,i)=>`<div class="item"><strong class="${t.done?'done':''}">${escapeHTML(t.text)}</strong><div class="actions"><button class="dark" onclick="toggleTask(${i})">${t.done?'Undo':'Done'}</button><button class="danger" onclick="delTask(${i})">Delete</button></div></div>`).join("");const stages=["Create project and customer details","Add floors / rooms / objects","Download and print 180mm calibration sheet","Capture live camera photo or upload image","Auto-detect square or manually set scale","Measure lines in the same photo","Export report"];workOrder.innerHTML=stages.map((s,i)=>`<div class="item stage"><div class="circle">${i+1}</div><div><strong>${s}</strong><div class="muted">Step ${i+1}</div></div></div>`).join("");photoMeasureList.innerHTML=state.photoMeasurements.length?state.photoMeasurements.map((m,i)=>`<div class="item"><strong>${m.mm} mm</strong><div class="muted">${m.cm} cm | ${m.inch} inches</div><div class="actions"><button class="danger" onclick="deletePhotoMeasure(${i})">Delete</button></div></div>`).join(""):"<p class='muted'>No photo measurements yet.</p>"}
+function buildReport(){saveProject();const done=state.tasks.filter(t=>t.done).length;reportContent.innerHTML=`<h2>Site Measure Pro Report</h2><p><b>Project:</b> ${escapeHTML(state.project.name)}</p><p><b>Customer:</b> ${escapeHTML(state.project.customer)}</p><p><b>Address / Notes:</b> ${escapeHTML(state.project.address)}</p><p><b>Phone / camera:</b> ${escapeHTML(state.project.phone||"Not recorded")}</p><p><b>Printed calibration square used:</b> ${escapeHTML(state.project.printedSquare||180)}mm</p><p><b>Created:</b> ${new Date().toLocaleDateString()}</p><h3>Sub-projects / Areas</h3><ul>${state.subs.map(s=>`<li>${escapeHTML(s)}</li>`).join("")}</ul><h3>Manual Measurements</h3>${state.measurements.length?`<table><tr><th>Area</th><th>mm</th><th>cm</th><th>Inches</th><th>Note</th></tr>${state.measurements.map(m=>`<tr><td>${escapeHTML(m.area||"")}</td><td>${m.mm||""}</td><td>${m.cm||""}</td><td>${m.inch||""}</td><td>${escapeHTML(m.note||"")}</td></tr>`).join("")}</table>`:`<p>No manual measurements saved.</p>`}<h3>Photo Measurements</h3>${state.photoMeasurements.length?`<table><tr><th>mm</th><th>cm</th><th>Inches</th></tr>${state.photoMeasurements.map(m=>`<tr><td>${m.mm}</td><td>${m.cm}</td><td>${m.inch}</td></tr>`).join("")}</table>`:`<p>No photo measurements saved.</p>`}<h3>Materials</h3>${state.materials.length?`<table><tr><th>Item</th><th>Qty</th><th>Area / Notes</th></tr>${state.materials.map(m=>`<tr><td>${escapeHTML(m.name)}</td><td>${escapeHTML(m.qty||"")}</td><td>${escapeHTML(m.area||"")}</td></tr>`).join("")}</table>`:`<p>No materials saved.</p>`}<h3>Tasks</h3><p>${done} of ${state.tasks.length} complete.</p><ul>${state.tasks.map(t=>`<li>${t.done?"✓":"□"} ${escapeHTML(t.text)}</li>`).join("")}</ul>`}
+function updatePrintedSquareSize(){const v=Number(printedSquareSize.value)||180;if(typeof knownLength!=="undefined")knownLength.value=v;state.project.printedSquare=v;localStorage.setItem("smp_state_v8",JSON.stringify(state))}
+function applyPrintedSquareSize(){const v=Number(printedSquareSize.value)||180;state.project.printedSquare=v;if(typeof knownLength!=="undefined")knownLength.value=v;persist();photoStatus.textContent="Printer correction set to "+v+"mm. Auto-detect will use this size."}
+function printCalibration(){window.open("calibration_sheet_180mm_pro.pdf","_blank")}
+
+// live camera
+let cameraStream=null;async function startCamera(){try{cameraVideo.classList.remove("hidden");cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});cameraVideo.srcObject=cameraStream;photoStatus.textContent="Live camera open. Use 1x camera, keep square visible, then capture."}catch(err){photoStatus.textContent="Camera could not open. On iPhone, this works best when hosted over HTTPS or added as a PWA.";alert("Camera could not open. Try hosting the app or use Take/Upload Photo instead.")}}
+function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}cameraVideo.classList.add("hidden")}
+function captureCamera(){if(!cameraStream){photoStatus.textContent="Open the camera first.";return}const v=cameraVideo;const cap=document.createElement("canvas");cap.width=v.videoWidth;cap.height=v.videoHeight;cap.getContext("2d").drawImage(v,0,0,cap.width,cap.height);const img=new Image();img.onload=()=>{photoImg=img;resetPhotoState();photoStatus.textContent="Photo captured. Press Auto Detect Square.";resizeMeasureCanvas();redrawMeasureCanvas()};img.src=cap.toDataURL("image/jpeg",0.92)}
+
+// sketch board
+const canvas=document.getElementById("drawCanvas"),ctx=canvas.getContext("2d");function resizeCanvas(){const r=canvas.getBoundingClientRect();if(!r.width)return;canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}setTimeout(resizeCanvas,100);addEventListener("resize",()=>setTimeout(resizeCanvas,100));let drawing=false,last=null;function pos(e,el){const r=el.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return{x:p.clientX-r.left,y:p.clientY-r.top}}canvas.addEventListener("pointerdown",e=>{drawing=true;last=pos(e,canvas)});canvas.addEventListener("pointermove",e=>{if(!drawing)return;const p=pos(e,canvas);ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});canvas.addEventListener("pointerup",()=>drawing=false);function clearCanvas(){ctx.clearRect(0,0,canvas.width,canvas.height)}function saveSketch(){const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="site-sketch.png";a.click()}
+
+// photo measurement
+const mCanvas=document.getElementById("measureCanvas"),mCtx=mCanvas.getContext("2d");let photoImg=null,mode="measure",scaleMMPerPx=null,tempStart=null,photoLines=[],imageFit={x:0,y:0,w:0,h:0,ratio:1};
+function resetPhotoState(){photoLines=[];tempStart=null;scaleMMPerPx=null;scaleInfo.value="Not set"}
+function setMode(m){mode=m;modeInfo.value=m==="calibrate"?"Calibrate":"Measure";tempStart=null;redrawMeasureCanvas()}
+function resizeMeasureCanvas(){const r=mCanvas.getBoundingClientRect();if(!r.width)return;mCanvas.width=r.width*devicePixelRatio;mCanvas.height=r.height*devicePixelRatio;mCtx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);redrawMeasureCanvas()}
+photoInput.addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{photoImg=img;resetPhotoState();photoStatus.textContent="Photo loaded. Press Auto Detect Square.";resizeMeasureCanvas();redrawMeasureCanvas()};img.src=url});
+function drawImageFit(){const cw=mCanvas.clientWidth,ch=mCanvas.clientHeight;if(!photoImg){mCtx.fillStyle="#050506";mCtx.fillRect(0,0,cw,ch);mCtx.fillStyle="#aaa";mCtx.font="15px Arial";mCtx.fillText("Capture or upload a photo to start",20,30);return}const ratio=Math.min(cw/photoImg.width,ch/photoImg.height);const ww=photoImg.width*ratio,hh=photoImg.height*ratio;const x=(cw-ww)/2,y=(ch-hh)/2;imageFit={x,y,w:ww,h:hh,ratio};mCtx.drawImage(photoImg,x,y,ww,hh)}
+function redrawMeasureCanvas(){const cw=mCanvas.clientWidth,ch=mCanvas.clientHeight;mCtx.clearRect(0,0,cw,ch);drawImageFit();photoLines.forEach(drawLine);if(tempStart){mCtx.fillStyle=mode==="calibrate"?"#ffd36d":"#73e0a9";mCtx.beginPath();mCtx.arc(tempStart.x,tempStart.y,5,0,Math.PI*2);mCtx.fill()}}
+function drawLine(line){mCtx.strokeStyle=line.type==="calibration"?"#ffd36d":line.type==="auto"?"#7bbcff":"#73e0a9";mCtx.fillStyle=mCtx.strokeStyle;mCtx.lineWidth=3;if(line.type==="auto"){mCtx.setLineDash([8,6]);mCtx.strokeRect(line.x1,line.y1,line.x2-line.x1,line.y2-line.y1);mCtx.setLineDash([]);mCtx.font="bold 14px Arial";mCtx.fillText(line.label,line.x1+8,line.y1-8);return}mCtx.beginPath();mCtx.moveTo(line.x1,line.y1);mCtx.lineTo(line.x2,line.y2);mCtx.stroke();mCtx.beginPath();mCtx.arc(line.x1,line.y1,4,0,Math.PI*2);mCtx.arc(line.x2,line.y2,4,0,Math.PI*2);mCtx.fill();mCtx.font="bold 14px Arial";mCtx.fillText(line.label,(line.x1+line.x2)/2+8,(line.y1+line.y2)/2-8)}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+
+function autoDetectSquare(){
+  if(!photoImg){photoStatus.textContent="Load or capture a photo first.";return}
+  saveProject();
+  const work=document.createElement("canvas");
+  const maxDim=900;
+  const scale=Math.min(maxDim/photoImg.width,maxDim/photoImg.height,1);
+  work.width=Math.round(photoImg.width*scale); work.height=Math.round(photoImg.height*scale);
+  const wctx=work.getContext("2d",{willReadFrequently:true});
+  wctx.drawImage(photoImg,0,0,work.width,work.height);
+  const img=wctx.getImageData(0,0,work.width,work.height);
+  const data=img.data, W=work.width,H=work.height;
+  let minX=W,minY=H,maxX=0,maxY=0,count=0;
+  // Find strong black pixels, favouring the printed black square/bars.
+  for(let y=0;y<H;y+=2){
+    for(let x=0;x<W;x+=2){
+      const i=(y*W+x)*4;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      const dark=(r<70 && g<70 && b<70);
+      if(dark){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);count++;}
+    }
+  }
+  if(count<200){
+    photoStatus.textContent="Could not detect enough black square detail. Try manual calibration or retake photo closer/square-on.";
+    return;
+  }
+  // Remove obvious full-page/edge noise by doing a second pass around the densest central dark area.
+  // Build rough dark pixel density grid and choose densest large area.
+  const cells=30, cellW=W/cells, cellH=H/cells;
+  let grid=Array.from({length:cells},()=>Array(cells).fill(0));
+  for(let y=0;y<H;y+=3){
+    for(let x=0;x<W;x+=3){
+      const i=(y*W+x)*4; const r=data[i],g=data[i+1],b=data[i+2];
+      if(r<75&&g<75&&b<75){grid[Math.min(cells-1,Math.floor(y/cellH))][Math.min(cells-1,Math.floor(x/cellW))]++}
+    }
+  }
+  let gx1=cells,gy1=cells,gx2=0,gy2=0;
+  const threshold=3;
+  for(let gy=0;gy<cells;gy++){
+    for(let gx=0;gx<cells;gx++){
+      if(grid[gy][gx]>threshold){gx1=Math.min(gx1,gx);gy1=Math.min(gy1,gy);gx2=Math.max(gx2,gx);gy2=Math.max(gy2,gy);}
+    }
+  }
+  let bx1=Math.max(0,Math.floor(gx1*cellW)), by1=Math.max(0,Math.floor(gy1*cellH)), bx2=Math.min(W,Math.ceil((gx2+1)*cellW)), by2=Math.min(H,Math.ceil((gy2+1)*cellH));
+  // If too big, fall back to full dark bounds
+  if((bx2-bx1)>W*.9 || (by2-by1)>H*.9 || bx2<=bx1 || by2<=by1){bx1=minX;by1=minY;bx2=maxX;by2=maxY;}
+  const bw=bx2-bx1, bh=by2-by1;
+  if(bw<60 || bh<60){
+    photoStatus.textContent="Detected area too small. Move closer or use manual calibration.";
+    return;
+  }
+  // Assume square. Use average of detected width/height to set scale.
+  const sidePxOriginal=((bw+bh)/2)/scale;
+  const printed=Number(printedSquareSize.value)||180;
+  scaleMMPerPx=printed/(sidePxOriginal*imageFit.ratio);
+  scaleInfo.value=scaleMMPerPx.toFixed(3)+" mm/px";
+  const x1=imageFit.x + (bx1/scale)*imageFit.ratio, y1=imageFit.y + (by1/scale)*imageFit.ratio;
+  const x2=imageFit.x + (bx2/scale)*imageFit.ratio, y2=imageFit.y + (by2/scale)*imageFit.ratio;
+  photoLines=photoLines.filter(l=>l.type!=="auto" && l.type!=="calibration");
+  photoLines.push({x1,y1,x2,y2,type:"auto",label:"Auto detected square"});
+  mode="measure"; modeInfo.value="Measure";
+  photoStatus.textContent="Auto-detected square. Check the blue box is around the printed square, then measure lines.";
+  redrawMeasureCanvas();
+}
+
+mCanvas.addEventListener("pointerdown",e=>{if(!photoImg)return;saveProject();const p=pos(e,mCanvas);if(!tempStart){tempStart=p;redrawMeasureCanvas();return}const px=distance(tempStart,p);if(px<5){tempStart=null;redrawMeasureCanvas();return}if(mode==="calibrate"){const known=Number(knownLength.value)||180;scaleMMPerPx=known/px;scaleInfo.value=scaleMMPerPx.toFixed(3)+" mm/px";photoLines=photoLines.filter(l=>l.type!=="calibration" && l.type!=="auto");photoLines.push({x1:tempStart.x,y1:tempStart.y,x2:p.x,y2:p.y,type:"calibration",label:`${known} mm calibration`});photoStatus.textContent="Manual calibration set. Now press Measure Lines and draw on the thing you want to measure.";mode="measure";modeInfo.value="Measure"}else{if(!scaleMMPerPx){photoStatus.textContent="Auto-detect square or set a manual calibration line first.";tempStart=null;redrawMeasureCanvas();return}const mm=px*scaleMMPerPx,cm=mm/10,inch=mm/25.4;const rec={mm:Math.round(mm*10)/10,cm:Math.round(cm*10)/10,inch:Math.round(inch*100)/100,phone:state.project.phone||""};state.photoMeasurements.push(rec);photoLines.push({x1:tempStart.x,y1:tempStart.y,x2:p.x,y2:p.y,type:"measure",label:`${rec.mm} mm`});photoStatus.textContent=`Measured ${rec.mm}mm.`;persist()}tempStart=null;redrawMeasureCanvas()});
+function undoPhotoLine(){const removed=photoLines.pop();if(removed&&removed.type==="measure")state.photoMeasurements.pop();if(removed&&(removed.type==="calibration"||removed.type==="auto")){scaleMMPerPx=null;scaleInfo.value="Not set"}persist();redrawMeasureCanvas()}
+function clearPhotoLines(){photoLines=[];state.photoMeasurements=[];scaleMMPerPx=null;scaleInfo.value="Not set";tempStart=null;persist();redrawMeasureCanvas()}
+function deletePhotoMeasure(i){state.photoMeasurements.splice(i,1);persist()}
+if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
+render();
+</script>
+</body>
+</html>

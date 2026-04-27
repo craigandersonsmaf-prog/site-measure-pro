@@ -1,0 +1,1 @@
+const CACHE='site-measure-pro-v8';const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./calibration_sheet_180mm_pro.pdf'];self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))})
